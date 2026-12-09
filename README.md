@@ -3,13 +3,13 @@
 <div align="center">
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.txt)
-[![Version: 2.3.0](https://img.shields.io/badge/Version-2.3.0_win64-green.svg)](https://github.com/bobberdolle1/openairac-map/releases/latest)
+[![Windows release](https://img.shields.io/badge/Windows-Latest%20release-green.svg)][map-release]
 [![OpenAIRAC Core](https://img.shields.io/badge/Core_Engine-v2.12.0-orange.svg)](https://github.com/bobberdolle1/open-airac)
 [![Target: X-Plane & MSFS](https://img.shields.io/badge/Simulators-X--Plane_12_|_MSFS-blue.svg)](https://github.com/bobberdolle1/open-airac/blob/main/docs/SIMULATOR_SETUP.md)
 
 **Open flight-simulation navigation data, flight planner, moving map, and Electronic Flight Bag (EFB).**
 
-[📥 **Download OpenAIRAC Map for Windows (Installer)**](https://github.com/bobberdolle1/openairac-map/releases/latest/download/OpenAIRAC-Map-2.3.0-Setup.exe) • [📦 **Portable ZIP**](https://github.com/bobberdolle1/openairac-map/releases/latest/download/OpenAIRAC-Map-2.3.0-win64.zip) • [📖 **Documentation**](https://github.com/bobberdolle1/open-airac/blob/main/docs/USER_GUIDE.md)
+[📥 Download for Windows: installer or portable ZIP][map-release] • [📖 **Documentation**](https://github.com/bobberdolle1/open-airac/blob/main/docs/USER_GUIDE.md)
 
 </div>
 
@@ -65,17 +65,17 @@ Unlike traditional flight planning tools that depend on proprietary subscription
 
 ### Windows 64-bit (Recommended)
 
-1. Download the [**OpenAIRAC Map Setup Installer (OpenAIRAC-Map-2.3.0-Setup.exe)**](https://github.com/bobberdolle1/openairac-map/releases/latest/download/OpenAIRAC-Map-2.3.0-Setup.exe).
+1. Open the [latest release][map-release] and download the Windows Setup EXE from **Assets**.
 2. Run the setup installer and follow the on-screen steps.
 3. Launch **OpenAIRAC Map** from the Start Menu or Desktop shortcut.
 
 ### Portable Version (No Installation Required)
 
-1. Download [**OpenAIRAC-Map-2.3.0-win64.zip**](https://github.com/bobberdolle1/openairac-map/releases/latest/download/OpenAIRAC-Map-2.3.0-win64.zip).
+1. Open the [latest release][map-release] and download the Windows x64 ZIP from **Assets**.
 2. Extract the archive to any folder on your computer (e.g. `C:\FlightSim\OpenAIRAC-Map`).
 3. Run `littlenavmap.exe` directly.
 
-> 🔍 **Integrity Verification**: Checksum signatures are available in [SHA256SUMS.txt](https://github.com/bobberdolle1/openairac-map/releases/latest/download/SHA256SUMS.txt).
+> 🔍 **Integrity Verification:** Compare your download’s SHA-256 with the entry in `SHA256SUMS.txt` under **Assets** for the same release.
 
 ---
 
@@ -151,3 +151,5 @@ OpenAIRAC Map is proudly derived from **Little Navmap** created by **Alexander B
 * **Virtual Globe**: [KDE Marble Project](https://marble.kde.org/)
 * **UI Framework**: [The Qt Company](https://www.qt.io/)
 * **Aeronautical Engine**: [OpenAIRAC Core](https://github.com/bobberdolle1/open-airac)
+
+[map-release]: https://github.com/bobberdolle1/openairac-map/releases/latest
