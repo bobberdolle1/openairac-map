@@ -16,15 +16,20 @@ import json
 import re
 from pathlib import Path
 
+XPLANE_REQUIRED_FILES = (
+    "earth_fix.dat", "earth_nav.dat", "earth_awy.dat", "earth_hold.dat",
+    "README.txt", "PROVENANCE.json", "LICENSES.txt",
+)
+
+
+def missing_xplane_files(pack_dir: Path) -> list[str]:
+    return [filename for filename in XPLANE_REQUIRED_FILES if not (pack_dir / filename).is_file()]
+
+
 def validate_xplane_pack(pack_dir: Path, expected_cycle: str = "2608"):
     print(f"=== Validating X-Plane 12 NavData Pack in: {pack_dir} ===")
-    
-    required_files = [
-        "earth_fix.dat", "earth_nav.dat", "earth_awy.dat", "earth_hold.dat",
-        "README.txt", "PROVENANCE.json", "LICENSES.txt"
-    ]
-    
-    missing = [f for f in required_files if not (pack_dir / f).exists()]
+
+    missing = missing_xplane_files(pack_dir)
     if missing:
         print(f"❌ Structural Failure: Missing required files: {missing}")
         return False

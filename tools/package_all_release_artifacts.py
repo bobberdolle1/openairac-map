@@ -23,7 +23,13 @@ import subprocess
 import hashlib
 import zipfile
 import tarfile
+import tempfile
 from pathlib import Path
+
+if __package__:
+    from .validate_navdata_pack import XPLANE_REQUIRED_FILES, missing_xplane_files
+else:
+    from validate_navdata_pack import XPLANE_REQUIRED_FILES, missing_xplane_files
 
 VERSION_MAP = "2.4.0"
 VERSION_CORE = "2.12.0"
@@ -35,6 +41,7 @@ CORE_ROOT = Path("F:/Projects/open-airac")
 BUILD_MAP = Path("F:/Projects/build-openairac-map-release")
 DEPLOY_MAP_SRC = Path("F:/Projects/deploy/Little Navmap win64")
 OUTPUT_DIR = Path(f"F:/Projects/deploy/release_v{VERSION_MAP.replace('.', '')}")
+XPLANE_EXPORT_DIR = Path("F:/Projects/deploy/xplane_export/Custom Data")
 
 def sha256_file(filepath: Path) -> str:
     h = hashlib.sha256()
@@ -43,7 +50,33 @@ def sha256_file(filepath: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
+def require_complete_xplane_inputs(export_dir: Path) -> None:
+    missing = missing_xplane_files(export_dir)
+    if missing:
+        raise FileNotFoundError(
+            f"Incomplete X-Plane export in {export_dir}; missing files: {', '.join(missing)}"
+        )
+
+
+def package_xplane_zip(export_dir: Path, destination: Path) -> None:
+    require_complete_xplane_inputs(export_dir)
+    # Stage beside the final ZIP. A source disappearing or a write failing
+    # during packaging must not expose a partial archive at the release path.
+    with tempfile.TemporaryDirectory(prefix=".xplane-", dir=destination.parent) as temp_dir:
+        staged_zip = Path(temp_dir) / destination.name
+        with zipfile.ZipFile(staged_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for filename in XPLANE_REQUIRED_FILES:
+                zf.write(export_dir / filename, arcname=f"Custom Data/{filename}")
+        staged_zip.replace(destination)
+
+
 def main():
+    # Fail before touching other release artifacts or an existing checksum manifest.
+    try:
+        require_complete_xplane_inputs(XPLANE_EXPORT_DIR)
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from None
+
     print(f"=== OpenAIRAC Master Release Packaging Pipeline (Map v{VERSION_MAP} / Core v{VERSION_CORE}) ===")
     
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -167,14 +200,8 @@ def main():
     print(f"[8/9] Packaging Simulator NavData and Connector packages (Cycle {AIRAC_CYCLE})...")
     
     # X-Plane 12 NavData
-    xp12_export_dir = Path("F:/Projects/deploy/xplane_export/Custom Data")
     xp12_zip = OUTPUT_DIR / f"OpenAIRAC-NavData-XPlane12-{AIRAC_CYCLE}.zip"
-    with zipfile.ZipFile(xp12_zip, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        if xp12_export_dir.exists():
-            for f in ["earth_fix.dat", "earth_nav.dat", "earth_awy.dat", "earth_hold.dat", "README.txt", "PROVENANCE.json", "LICENSES.txt"]:
-                fp = xp12_export_dir / f
-                if fp.exists():
-                    zf.write(fp, arcname=f"Custom Data/{f}")
+    package_xplane_zip(XPLANE_EXPORT_DIR, xp12_zip)
     print(f"  -> X-Plane 12 NavData Pack: {xp12_zip.name} ({xp12_zip.stat().st_size / (1024*1024):.2f} MB)")
 
     # Garmin GNS430 NavData
